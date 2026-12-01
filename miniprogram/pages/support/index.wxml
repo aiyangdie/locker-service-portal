@@ -1,0 +1,10 @@
+<view class="screen"><view class="headline">客服中心</view><view wx:if="{{error}}" class="warn" bindtap="onShow">{{error}} · 重新加载</view>
+  <view class="hero spaced"><view class="title">需要咨询哪笔订单？</view><block wx:if="{{selected}}"><view class="em spaced">{{selected.location || '服务订单'}}</view><view class="sub" selectable>订单号 {{selected.number}}</view><view class="sub" wx:if="{{selected.started}}">下单时间 {{selected.started}}</view></block><view wx:else class="sub spaced">未选择相关订单</view>
+  <picker wx:if="{{orders.length}}" mode="selector" range="{{orders}}" range-key="label" value="{{selectedIndex}}" bindchange="change"><view class="text-btn">更换订单 ›</view></picker></view>
+  <view class="section">智能客服</view><view class="panel"><view wx:if="{{!faqs.length}}" class="empty">暂无常见问题</view><view class="line" wx:for="{{faqs}}" wx:key="id" bindtap="expand" data-id="{{item.id}}"><view class="navrow"><text>{{item.title}}</text><text>{{expanded == item.id ? '−' : '+'}}</text></view><view wx:if="{{expanded == item.id}}" class="sub pre">{{item.body}}</view></view></view>
+  <view class="panel"><view wx:if="{{phone}}" class="navrow" bindtap="call"><view class="inline"><image class="icon" src="/assets/phone.svg"/><view><view class="em">联系客服</view><view class="sub" wx:if="{{hours}}">{{hours}}</view></view></view><image class="arrow" src="/assets/arrow.svg"/></view>
+    <view class="navrow" bindtap="complaint"><view class="inline"><image class="icon" src="/assets/complaint.svg"/><view class="em">{{archived ? '历史反馈' : '在线反馈'}}</view></view><image class="arrow" src="/assets/arrow.svg"/></view></view>
+  <view wx:if="{{phoneOpen}}" class="phone-overlay" bindtap="closePhone" catchtouchmove="keepOpen"><view class="phone-sheet" catchtap="keepOpen">
+    <view class="between"><view class="title">联系客服</view><button class="close" aria-label="关闭" bindtap="closePhone">×</button></view>
+    <view class="phone-number">{{phone}}</view><view class="sub" wx:if="{{hours}}">服务时间 {{hours}}</view>
+    <button class="btn spaced" bindtap="dial">拨打电话</button></view></view></view>

@@ -1,0 +1,4 @@
+.phone-overlay { position:fixed; inset:0; z-index:90; background:rgba(16,40,27,.38); display:flex; align-items:flex-end; justify-content:center; }
+.phone-sheet { width:100%; box-sizing:border-box; background:#f4faf2; border-radius:38rpx 38rpx 0 0; padding:32rpx 34rpx calc(34rpx + env(safe-area-inset-bottom)); box-shadow:0 -12rpx 44rpx #26453017; }
+.phone-number { font-size:54rpx; color:#1a5d41; font-weight:650; margin:26rpx 0 4rpx; }
+.close { width:65rpx; height:65rpx; margin:0; padding:0; line-height:60rpx; border-radius:50%; background:#e1efdf; color:#476552; font-size:43rpx; }

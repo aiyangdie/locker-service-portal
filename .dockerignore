@@ -1,0 +1,8 @@
+*
+!backend/
+!backend/pom.xml
+!backend/src/
+!backend/src/**
+!static/
+!static/**
+!LICENSE

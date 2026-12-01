@@ -1,0 +1,1 @@
+<view class="screen"><view wx:if="{{error}}" class="warn" bindtap="load">{{error}} · 重新加载</view><view wx:elif="{{item}}" class="card"><view class="title">{{item.title}}</view><view wx:if="{{date}}" class="sub">更新于 {{date}}</view><view class="line"></view><text class="pre" selectable>{{item.body}}</text></view><view wx:else class="empty">正在加载内容…</view></view>

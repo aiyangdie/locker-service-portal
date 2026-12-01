@@ -1,0 +1,30 @@
+name: Build and verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  portal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PORT: 8792
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Start application and MySQL
+        run: |
+          python3 tools/setup_env.py
+          docker compose up --build --detach
+          for attempt in {1..75}; do
+            if curl --fail --silent http://127.0.0.1:8792/health; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs --tail=70 app
+          exit 1
+      - name: Verify real HTTP flows
+        run: |
+          source .env
+          export LOCKER_QA_ADMIN_PASSWORD="$LOCKER_ADMIN_PASSWORD"
+          python3 tests/test_local_flows.py --url http://127.0.0.1:8792
+      - name: Stop services
+        if: always()
+        run: docker compose down

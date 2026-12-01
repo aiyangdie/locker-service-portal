@@ -1,0 +1,14 @@
+{
+  "appid": "touristappid",
+  "projectname": "储物柜服务中心",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "libVersion": "3.7.11",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  }
+}

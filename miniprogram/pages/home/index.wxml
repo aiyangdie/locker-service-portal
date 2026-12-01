@@ -1,0 +1,15 @@
+<view class="screen">
+  <view class="identity"><view class="avatar"><image src="/assets/user.svg" /></view><view class="grow"><view class="headline">{{user ? user.name : '个人中心'}}</view>
+    <view wx:if="{{user}}" class="inline"><text class="sub id" selectable>{{user.openid || user.id}}</text><button class="text-btn" bindtap="copy">复制</button></view>
+    <view wx:else class="sub">登录后查看订单和钱包</view></view></view>
+  <view wx:if="{{!user}}" class="card"><button class="btn" loading="{{busy}}" disabled="{{busy}}" data-mode="wechat" bindtap="signIn">微信登录</button>
+    <block wx:if="{{passwordLogin}}"><view class="actrow"><button class="text-btn" bindtap="showForm" data-mode="login">账号登录</button><button class="text-btn" bindtap="showForm" data-mode="register">注册会员</button></view>
+      <view wx:if="{{form}}"><view class="label">会员账号</view><input class="field" maxlength="40" placeholder="输入账号" value="{{name}}" bindinput="inputName" disabled="{{busy}}"/>
+      <view class="label">密码</view><input class="field" password placeholder="{{form === 'register' ? '输入至少 8 个字符' : '输入密码'}}" value="{{password}}" bindinput="inputPassword" disabled="{{busy}}"/>
+      <button class="secondary spaced" bindtap="signIn" data-mode="{{form}}" loading="{{busy}}" disabled="{{busy}}">{{form === 'register' ? '注册并登录' : '登录会员账号'}}</button></view></block></view>
+  <view wx:if="{{error}}" class="warn">{{error}}</view>
+  <view class="asset-grid"><view class="asset card" data-path="orders" data-auth="{{true}}" bindtap="go"><view class="between"><image class="icon" src="/assets/order.svg"/><image class="arrow" src="/assets/arrow.svg"/></view><view class="title">我的订单</view></view>
+    <view class="asset card" data-path="wallet" data-auth="{{true}}" bindtap="go"><view class="between"><image class="icon" src="/assets/wallet.svg"/><image class="arrow" src="/assets/arrow.svg"/></view><view class="title">我的钱包</view><view class="sub" wx:if="{{user}}">余额 ¥{{balance}}</view></view></view>
+  <view class="section">常用工具</view><view class="card grid"><view wx:for="{{tools}}" wx:key="name" class="tool-cell" bindtap="go" data-path="{{item.path}}" data-auth="{{item.auth}}" data-query="{{item.query}}"><image class="icon" src="/assets/{{item.icon}}.svg"/><text>{{user && user.demo && item.path === 'complaint' ? '历史反馈' : item.name}}</text></view></view>
+  <button wx:if="{{user}}" class="text-btn" bindtap="signOut">退出登录</button>
+</view>

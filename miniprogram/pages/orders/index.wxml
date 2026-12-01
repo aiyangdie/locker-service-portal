@@ -1,0 +1,12 @@
+<view class="screen"><view class="headline">我的订单</view>
+  <view class="chipbar"><view wx:for="{{tabs}}" wx:key="key" class="chip {{tab === item.key ? 'on' : ''}}" bindtap="change" data-tab="{{item.key}}">{{item.label}}</view></view>
+  <view wx:if="{{error}}" class="warn" bindtap="load">{{error}} · 重新加载</view><view wx:elif="{{loading}}" class="empty">正在读取订单…</view>
+  <view wx:elif="{{!items.length}}" class="card empty"><image src="/assets/empty.svg"/>暂无此状态的订单</view>
+  <view class="card" wx:for="{{items}}" wx:key="id"><view class="orderhead"><view class="title">{{item.location || '服务订单'}}</view><text class="pill">{{item.state}}</text></view>
+    <view class="sub" selectable>订单号 {{item.number}}</view><view class="between spaced"><text>订单金额</text><text class="cash">¥{{item.fee}}</text></view>
+    <view wx:if="{{expanded === item.id}}" class="spaced"><view class="line sub" wx:if="{{item.started}}">下单时间 {{item.started}}</view>
+      <view class="line sub" wx:if="{{item.ended}}">结束时间 {{item.ended}}</view><view class="line sub" wx:if="{{item.note}}">订单备注 <text selectable>{{item.note}}</text></view>
+      <view class="line sub" wx:if="{{item.source === 'legacy'}}">历史订单记录</view></view>
+    <view class="actrow"><button class="secondary smallbtn" data-id="{{item.id}}" bindtap="detail">{{expanded === item.id ? '收起详情' : '订单详情'}}</button>
+    <button class="secondary smallbtn" bindtap="support" data-id="{{item.id}}">订单客服</button></view></view>
+  <button class="text-btn" bindtap="support">找不到订单？联系客服</button></view>

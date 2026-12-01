@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: locker_portal
+      MYSQL_USER: locker_app
+      MYSQL_PASSWORD: ${LOCKER_DB_PASSWORD:?Generate .env with python tools/setup_env.py}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Generate .env with python tools/setup_env.py}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h127.0.0.1 -ulocker_app locker_portal -se 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 40
+    restart: unless-stopped
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      LOCKER_DB_URL: "jdbc:mysql://db:3306/locker_portal?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true"
+      LOCKER_DB_USER: locker_app
+      LOCKER_DB_PASSWORD: ${LOCKER_DB_PASSWORD}
+      LOCKER_JWT_SECRET: ${LOCKER_JWT_SECRET:?Generate .env with python tools/setup_env.py}
+      LOCKER_ADMIN_PASSWORD: ${LOCKER_ADMIN_PASSWORD:?Generate .env with python tools/setup_env.py}
+      LOCKER_FORWARD_HEADERS: ${LOCKER_FORWARD_HEADERS:-none}
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+    ports:
+      - "127.0.0.1:${PORT:-8791}:8791"
+    volumes:
+      - merchant-config:/var/lib/locker
+    restart: unless-stopped
+volumes:
+  mysql-data:
+  merchant-config:

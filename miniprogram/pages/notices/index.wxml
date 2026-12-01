@@ -1,0 +1,3 @@
+<view class="screen"><view class="headline">系统公告</view><view wx:if="{{error}}" class="warn" bindtap="onShow">{{error}} · 重新加载</view><view wx:elif="{{loading}}" class="empty">正在加载公告…</view>
+  <view wx:elif="{{!list.length}}" class="card spaced empty"><image src="/assets/notice.svg"/>暂无公告</view>
+  <view wx:for="{{list}}" wx:key="id" class="card spaced between" bindtap="open" data-id="{{item.id}}"><view class="grow"><view class="title">{{item.title}}</view><view class="sub">{{item.date}}</view></view><image class="arrow" src="/assets/arrow.svg"/></view></view>

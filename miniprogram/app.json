@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/home/index", "pages/orders/index",
+    "pages/wallet/index", "pages/refund/index", "pages/notices/index",
+    "pages/detail/index", "pages/complaint/index", "pages/support/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "储物柜服务中心",
+    "navigationBarBackgroundColor": "#e8f5e9",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#eaf4ed",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

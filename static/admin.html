@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>运营管理 · 储物柜服务中心</title>
+  <link rel="stylesheet" href="/static/admin.css">
+  <script defer src="/static/admin.js"></script>
+</head>
+<body>
+  <main id="sign-in" class="login-stage" hidden>
+    <section class="login-panel">
+      <span class="brand-mark large" aria-hidden="true"></span>
+      <p class="login-brand">储物柜服务中心</p>
+      <h1>运营管理登录</h1>
+      <form id="login-form">
+        <label>管理员账号<input id="login-name" name="name" autocomplete="username" required autofocus></label>
+        <label>密码<input type="password" name="password" autocomplete="current-password" required></label>
+        <p id="login-error" class="error-text" role="alert"></p>
+        <button class="primary login-submit" type="submit">登录管理台</button>
+      </form>
+      <a class="back-link" href="/">返回用户服务中心 <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <div id="app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><strong>储物柜服务中心</strong><small>运营管理台</small></div></div>
+      <nav id="nav" aria-label="管理台导航"></nav>
+      <div class="sidebar-bottom"><a href="/">用户服务中心 <span aria-hidden="true">↗</span></a><button id="logout" type="button">退出登录</button></div>
+    </aside>
+    <button class="nav-scrim" id="nav-scrim" aria-label="收起导航" hidden></button>
+    <div class="workspace">
+      <header class="topbar"><div class="crumb"><button id="menu-button" class="icon-button menu-button" type="button" aria-label="展开导航" aria-controls="sidebar" aria-expanded="false">☰</button><span>运营管理</span><span aria-hidden="true">/</span><strong id="section-name">工作概览</strong></div><div class="identity"><span class="avatar" aria-hidden="true"></span><span id="identity-name"></span></div></header>
+      <main class="main-content" id="main-content">
+        <div class="heading-row"><div><h1 id="page-title">工作概览</h1><p id="page-caption"></p></div><button class="button refresh" id="refresh" type="button">刷新数据</button></div>
+        <div id="state-error" role="alert" class="error-banner" hidden></div>
+        <section id="screen" aria-labelledby="page-title"></section>
+      </main>
+    </div>
+  </div>
+  <p class="startup" id="startup" role="status">正在连接管理台…</p>
+  <dialog id="editor" aria-labelledby="dialog-title">
+    <form id="editor-form">
+      <header class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button" type="button" id="close-dialog" aria-label="关闭">×</button></header>
+      <div id="dialog-body"></div>
+      <p id="dialog-error" role="alert" class="error-text"></p>
+      <footer class="dialog-actions"><button type="button" class="button" id="cancel-dialog">取消</button><button type="submit" class="primary" id="dialog-submit">保存</button></footer>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
