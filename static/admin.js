@@ -262,7 +262,7 @@ function members() {
   return panel('会员列表', controls('搜索会员或编号'), table(['会员编号','会员','可用余额','账户类型','操作'], rows, '没有符合条件的会员'));
 }
 function historicalRefund(item) {
-  return state.users.some(u => u.name===item.user_name && u.demo);
+  return Boolean(item.account_archived);
 }
 function refundState(item) {
   return item.status==='approved' && historicalRefund(item) ? 'legacy_approved' : item.status;

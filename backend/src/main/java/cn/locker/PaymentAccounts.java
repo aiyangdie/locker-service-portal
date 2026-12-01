@@ -21,9 +21,9 @@ public class PaymentAccounts {
 
     List<Map<String,Object>> receipts(Long uid) {
         String sql="""
-            SELECT r.id,u.name user_name,r.profile_key,r.out_trade_no,r.total_cents,r.available_cents,r.created_at
+            SELECT r.id,%s AS user_name,r.profile_key,r.out_trade_no,r.total_cents,r.available_cents,r.created_at
             FROM payment_receipts r JOIN users u ON u.id=r.user_id
-            """;
+            """.formatted(LockerData.DISPLAY_NAME);
         return LockerData.dates(uid==null?jdbc.queryForList(sql+" ORDER BY r.id DESC"):jdbc.queryForList(sql+" WHERE r.user_id=? ORDER BY r.id DESC",uid));
     }
     List<Map<String,Object>> profiles() { return gateway.profiles(); }

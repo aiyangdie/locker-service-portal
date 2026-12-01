@@ -21,11 +21,11 @@ public class WechatRefunds {
 
     List<Map<String,Object>> list() {
         return jdbc.queryForList("""
-            SELECT r.id,u.name user_name,GROUP_CONCAT(DISTINCT p.profile_key ORDER BY p.profile_key) profile_key,
+            SELECT r.id,%s AS user_name,GROUP_CONCAT(DISTINCT p.profile_key ORDER BY p.profile_key) profile_key,
                    r.amount_cents,r.status,r.note,MAX(w.last_error) last_error
             FROM refunds r JOIN users u ON r.user_id=u.id JOIN refund_parts w ON r.id=w.refund_id
-            JOIN payment_receipts p ON w.receipt_id=p.id GROUP BY r.id,u.name ORDER BY r.created_at DESC
-            """);
+            JOIN payment_receipts p ON w.receipt_id=p.id GROUP BY r.id,u.id ORDER BY r.created_at DESC
+            """.formatted(LockerData.DISPLAY_NAME));
     }
     Map<String,Object> review(String id,String decision,String note,long operator) {
         String state=tx.execute(t->{

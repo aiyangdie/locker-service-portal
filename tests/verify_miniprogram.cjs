@@ -394,7 +394,7 @@ function check(name) {
     'port=json.loads((base/"db.process.json").read_text())["port"]',
     'db=local_run.Runtime(argparse.Namespace(data_root=base,port=8792,db_port=port))',
     'db.secrets=json.loads((base/"secrets.json").read_text(encoding="utf8")); assert db.db_ready()',
-    "sql=f\"UPDATE users SET demo=TRUE WHERE id={uid} AND name='{name}' AND role='user'\"",
+    "sql=f\"UPDATE users SET demo=TRUE,name=CONCAT('体验用户',RIGHT(name,10)) WHERE id={uid} AND name='{name}' AND role='user'\"",
     'assert db.sql(sql).returncode==0',
   ].join('\n')
   const fixture = spawnSync(
@@ -407,6 +407,8 @@ function check(name) {
     },
   )
   assert.equal(fixture.status, 0, fixture.stderr)
+  await home.onShow()
+  assert.equal(home.data.user.name, '历史会员 ' + userId)
   await wallet.load()
   assert.equal(wallet.data.archived, true)
   assert.equal(wallet.data.refunds.length, 1)
