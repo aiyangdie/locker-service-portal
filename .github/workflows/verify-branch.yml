@@ -1,0 +1,69 @@
+name: Check development branch
+on:
+  push:
+    branches: ['codex/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify mini program scripts and page files
+        run: |
+          find miniprogram -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs'
+          import assert from 'node:assert/strict'
+          const pages = JSON.parse(readFileSync('miniprogram/app.json', 'utf8')).pages
+          assert.ok(pages.length > 0)
+          assert.equal(new Set(pages).size, pages.length)
+          for (const p of pages) {
+            for (const ext of ['js', 'wxml']) {
+              assert.ok(readFileSync('miniprogram/' + p + '.' + ext, 'utf8').trim(), p + '.' + ext)
+            }
+          }
+          console.log('Verified registered pages:', pages.length)
+          JS
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Run mocked payment and refund tests on a fresh local MySQL
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MYSQL_DATABASE=locker_portal MYSQL_USER=locker_app
+          export MYSQL_RANDOM_ROOT_PASSWORD=yes
+          MYSQL_PASSWORD=$(openssl rand -hex 24)
+          export MYSQL_PASSWORD
+          export LOCKER_DB_PASSWORD="$MYSQL_PASSWORD"
+          export LOCKER_ADMIN_PASSWORD="Qa1!$(openssl rand -hex 18)"
+          export LOCKER_JWT_SECRET="$(openssl rand -hex 32)"
+          db=$(docker run -d --rm -p 127.0.0.1:33393:33393 \
+            -e MYSQL_DATABASE -e MYSQL_USER -e MYSQL_PASSWORD -e MYSQL_RANDOM_ROOT_PASSWORD \
+            mysql:8.4 --port=33393)
+          trap 'docker stop "$db" >/dev/null' EXIT
+          for n in {1..60}; do
+            if uuid=$(docker exec "$db" sh -ec 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h127.0.0.1 -P33393 -u"$MYSQL_USER" "$MYSQL_DATABASE" -sNe "SELECT @@server_uuid"' 2>/dev/null); then
+              break
+            fi
+            sleep 2
+          done
+          [[ "$uuid" =~ ^[0-9a-fA-F-]{36}$ ]]
+          export LOCKER_TEST_DB_ID="$uuid" LOCKER_PAYMENT_TEST=1
+          export LOCKER_TEST_DB_URL='jdbc:mysql://127.0.0.1:33393/locker_portal?connectionTimeZone=UTC&allowPublicKeyRetrieval=true'
+          mvn -B -ntp -Dtest=PaymentFlowTest test
+          python3 - <<'PY'
+          from xml.etree import ElementTree
+          result = ElementTree.parse('target/surefire-reports/TEST-cn.locker.PaymentFlowTest.xml').getroot()
+          assert int(result.attrib['tests']) >= 3 and int(result.attrib['skipped']) == 0
+          PY
